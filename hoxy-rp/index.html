@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hoxy RP — RôlePlay Français</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #080810;
+  --surface: #0e0e1a;
+  --card: #12121f;
+  --border: rgba(255,255,255,0.07);
+  --border-strong: rgba(255,255,255,0.12);
+  --accent: #4f6ef7;
+  --accent-dim: rgba(79,110,247,0.15);
+  --accent-glow: rgba(79,110,247,0.25);
+  --white: #f5f6ff;
+  --muted: #3d3f5c;
+  --text: #8689a8;
+  --text-light: #c4c7e0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Subtle bg gradient */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(79,110,247,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 90% 90%, rgba(79,110,247,0.04) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* Cursor */
+.cursor {
+  width: 6px; height: 6px;
+  background: var(--white);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: width .15s, height .15s, opacity .15s;
+}
+.cursor-ring {
+  width: 24px; height: 24px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: width .25s, height .25s;
+}
+body:hover .cursor { opacity: 1; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 60px;
+  transition: background .4s, border-color .4s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(8,8,16,0.88);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-color: var(--border);
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px; letter-spacing: 0.15em;
+  color: var(--white); text-decoration: none;
+  text-transform: uppercase;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  text-decoration: none; color: var(--muted);
+  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-weight: 400; transition: color .2s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-discord {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--accent-dim); border: 1px solid rgba(79,110,247,0.3);
+  color: var(--white); padding: 9px 22px;
+  font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-weight: 500; text-decoration: none; border-radius: 3px;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+.nav-discord:hover {
+  background: rgba(79,110,247,0.25);
+  border-color: rgba(79,110,247,0.5);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.discord-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* ─── TAB BAR ─── */
+.tab-bar {
+  position: fixed; top: 68px; left: 0; right: 0; z-index: 99;
+  background: rgba(8,8,16,0.75);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 60px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  transition: transform .3s ease;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-bar.hidden { transform: translateY(-100%); }
+.tab-link {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+  position: relative;
+}
+.tab-link:hover { color: var(--text-light); }
+.tab-link.active { color: var(--white); border-color: var(--accent); }
+.tab-link .tab-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; opacity: .5;
+}
+.tab-link.active .tab-dot { background: var(--accent); opacity: 1; box-shadow: 0 0 5px var(--accent); }
+
+
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 200px 60px 140px;
+  position: relative; overflow: hidden;
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  z-index: 0;
+}
+
+.hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+.hero-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text); margin-bottom: 32px;
+  font-weight: 400;
+  animation: fadeUp .7s ease .1s both;
+}
+.hero-label::before {
+  content: '';
+  display: block; width: 28px; height: 1px;
+  background: var(--accent);
+}
+
+h1 {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: clamp(72px, 12vw, 160px);
+  line-height: 0.9;
+  color: var(--white);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: fadeUp .7s ease .25s both;
+}
+h1 .line-accent {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255,255,255,0.2);
+}
+h1 .accent-word { color: var(--accent); }
+
+.hero-desc {
+  margin-top: 36px;
+  font-size: 16px; line-height: 1.75;
+  color: var(--text); max-width: 480px;
+  animation: fadeUp .7s ease .4s both;
+}
+.hero-desc strong { color: var(--text-light); font-weight: 400; }
+
+.hero-ctas {
+  display: flex; gap: 14px; margin-top: 48px; flex-wrap: wrap;
+  animation: fadeUp .7s ease .55s both;
+}
+.btn-main {
+  background: var(--accent); color: #fff;
+  padding: 14px 36px; font-size: 12px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: none; border-radius: 3px;
+  transition: transform .2s, box-shadow .2s;
+  display: inline-block;
+}
+.btn-main:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--accent-glow); }
+.btn-ghost {
+  border: 1px solid var(--border-strong); color: var(--text);
+  padding: 14px 36px; font-size: 12px; font-weight: 400;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: none; border-radius: 3px;
+  transition: border-color .2s, color .2s;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.25); color: var(--white); }
+
+/* Progress bar - hero bottom */
+.hero-progress {
+  position: absolute; bottom: 60px; left: 60px; right: 60px; z-index: 1;
+  animation: fadeUp .7s ease .7s both;
+}
+.progress-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.progress-label {
+  font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); font-weight: 400;
+}
+.progress-pct {
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; font-weight: 400;
+  color: var(--accent); letter-spacing: 0.1em;
+}
+.progress-track {
+  width: 100%; height: 2px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 1px; overflow: hidden; position: relative;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), rgba(79,110,247,0.5));
+  border-radius: 1px;
+  transition: width 2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute; right: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 8px var(--accent);
+}
+.progress-stages {
+  display: flex; justify-content: space-between; margin-top: 10px;
+}
+.stage {
+  font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); font-weight: 400; position: relative;
+  padding-top: 8px;
+}
+.stage::before {
+  content: '';
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  width: 1px; height: 8px; background: var(--border);
+}
+.stage.done { color: var(--accent); }
+.stage.active { color: var(--text-light); }
+
+/* ─── TICKER ─── */
+.ticker {
+  overflow: hidden; padding: 13px 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.ticker-track { display: flex; animation: ticker 35s linear infinite; white-space: nowrap; }
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 0; padding: 0;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); font-weight: 400;
+}
+.ticker-sep {
+  display: inline-block;
+  padding: 0 40px;
+  color: var(--border-strong);
+}
+@keyframes ticker { 0%{ transform: translateX(0) } 100%{ transform: translateX(-50%) } }
+
+/* ─── SECTION COMMON ─── */
+section { padding: 120px 60px; position: relative; z-index: 1; }
+
+.s-label {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px; font-weight: 400;
+}
+.s-label::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+
+h2 {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: clamp(40px, 5.5vw, 68px);
+  color: var(--white); line-height: 0.95;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+
+/* ─── QUALITÉS ─── */
+.qualities { background: var(--surface); }
+.qualities-inner {
+  display: grid; grid-template-columns: 1fr 2fr;
+  gap: 80px; align-items: start;
+}
+.qualities-left { position: sticky; top: 120px; }
+.qualities-left p { font-size: 14px; line-height: 1.8; color: var(--text); margin-top: 24px; max-width: 320px; }
+
+.qualities-right {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--border);
+}
+.q-card {
+  background: var(--card); padding: 40px 36px;
+  transition: background .25s;
+}
+.q-card:hover { background: #161625; }
+.q-num {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: 13px; letter-spacing: 0.15em;
+  color: var(--muted); margin-bottom: 28px; display: block;
+}
+.q-title {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: 22px; color: var(--white);
+  letter-spacing: 1px; margin-bottom: 12px;
+}
+.q-text { font-size: 13px; line-height: 1.75; color: var(--text); }
+.q-bar {
+  margin-top: 20px; height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .5s ease;
+}
+.q-card:hover .q-bar { transform: scaleX(1); }
+
+/* ─── HISTOIRE ─── */
+.histoire { }
+.histoire-wrap {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center;
+}
+.histoire-visual {
+  position: relative; height: 500px;
+}
+.h-frame {
+  position: absolute; inset: 0;
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+}
+.h-frame-inner {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 110%, rgba(79,110,247,0.1) 0%, transparent 65%);
+}
+.h-city {
+  position: absolute; bottom: 0; width: 100%; opacity: 0.07;
+}
+.h-scanlines {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.006) 3px, rgba(255,255,255,0.006) 4px);
+  pointer-events: none;
+}
+.h-meta {
+  position: absolute; inset: 20px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.h-meta span {
+  font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); font-weight: 400;
+}
+.h-meta span.live { color: var(--accent); }
+.h-center-text {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: 80px; color: rgba(255,255,255,0.025);
+  letter-spacing: 8px; text-align: center; line-height: 1;
+  text-transform: uppercase; white-space: nowrap;
+  user-select: none;
+}
+.h-tag {
+  position: absolute; bottom: -1px; left: 40px;
+  background: var(--accent); color: #fff;
+  padding: 10px 22px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 14px; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+}
+.h-corner {
+  position: absolute; top: -14px; right: -14px;
+  width: 80px; height: 80px;
+  border: 1px solid rgba(79,110,247,0.25);
+}
+
+.histoire-content h2 { margin-bottom: 28px; }
+.histoire-content p { font-size: 14px; line-height: 1.8; color: var(--text); margin-bottom: 20px; }
+
+.h-list { list-style: none; margin-top: 36px; border: 1px solid var(--border); }
+.h-list li {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--text-light); font-weight: 300;
+  transition: background .2s; cursor: default;
+}
+.h-list li:last-child { border-bottom: none; }
+.h-list li:hover { background: var(--card); }
+.h-list li span {
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid rgba(79,110,247,0.3);
+  padding: 2px 8px; font-weight: 400;
+}
+
+/* ─── MÉTIERS ─── */
+.metiers { background: var(--surface); }
+.metiers-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 60px;
+}
+.metiers-header p { font-size: 13px; color: var(--text); max-width: 320px; line-height: 1.7; }
+
+.filter-tabs {
+  display: flex; gap: 0; border: 1px solid var(--border);
+  width: fit-content; margin-bottom: 40px; border-radius: 3px; overflow: hidden;
+}
+.f-tab {
+  padding: 9px 24px;
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: background .2s, color .2s; user-select: none;
+  font-weight: 400;
+}
+.f-tab:last-child { border-right: none; }
+.f-tab.active, .f-tab:hover { background: var(--accent); color: #fff; }
+
+.jobs-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+}
+.job-card {
+  background: var(--card); padding: 28px 26px;
+  position: relative; transition: background .25s, transform .25s;
+  cursor: default;
+}
+.job-card:hover { background: #161625; transform: translateY(-3px); }
+.job-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform .35s ease;
+}
+.job-card:hover::before { transform: scaleX(1); }
+
+.job-num {
+  font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 400;
+  color: var(--muted); letter-spacing: 0.1em; margin-bottom: 20px; display: block;
+}
+.job-name {
+  font-family: 'Bebas Neue', sans-serif; font-size: 20px; font-weight: 400;
+  color: var(--white); letter-spacing: 1px; margin-bottom: 8px;
+}
+.job-desc { font-size: 12px; line-height: 1.65; color: var(--text); }
+.job-type {
+  position: absolute; top: 14px; right: 14px;
+  font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 2px;
+}
+.type-legal { color: #6ee7b7; border: 1px solid rgba(110,231,183,0.25); }
+.type-illegal { color: #fca5a5; border: 1px solid rgba(252,165,165,0.25); }
+.type-soon { color: var(--accent); border: 1px solid rgba(79,110,247,0.3); }
+
+/* ─── UPDATES ─── */
+.updates-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); margin-top: 60px; }
+.upd-item {
+  background: var(--card); padding: 30px 36px;
+  display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 40px;
+  transition: background .25s; cursor: default;
+}
+.upd-item:hover { background: #141422; }
+.upd-date { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; font-weight: 300; }
+.upd-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 20px; font-weight: 400;
+  color: var(--white); letter-spacing: 1px;
+}
+.upd-sub { font-size: 12px; color: var(--text); margin-top: 4px; line-height: 1.5; }
+.upd-badge {
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 2px; white-space: nowrap; font-weight: 400;
+}
+.badge-done { color: #6ee7b7; border: 1px solid rgba(110,231,183,0.25); background: rgba(110,231,183,0.05); }
+.badge-wip { color: #fcd34d; border: 1px solid rgba(252,211,77,0.25); background: rgba(252,211,77,0.05); }
+.badge-plan { color: var(--accent); border: 1px solid rgba(79,110,247,0.3); background: var(--accent-dim); }
+
+/* ─── STATS ─── */
+.stats { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.stats-inner {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+}
+.stat-block {
+  padding: 60px 40px;
+  border-right: 1px solid var(--border); text-align: center;
+  transition: background .2s;
+}
+.stat-block:last-child { border-right: none; }
+.stat-block:hover { background: rgba(255,255,255,0.01); }
+.stat-val {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: 52px; color: var(--white); line-height: 1; letter-spacing: 2px;
+}
+.stat-val .ac { color: var(--accent); }
+.stat-lbl {
+  font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); margin-top: 8px; font-weight: 400;
+}
+
+/* ─── AVIS ─── */
+.avis { }
+.avis-header { text-align: center; margin-bottom: 60px; }
+.avis-header .s-label { justify-content: center; }
+.avis-header .s-label::before { display: none; }
+.avis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); }
+.avis-card {
+  background: var(--card); padding: 36px 32px;
+  transition: background .25s;
+}
+.avis-card:hover { background: #161625; }
+.avis-stars { font-size: 11px; color: #fcd34d; letter-spacing: 2px; margin-bottom: 20px; }
+.avis-text { font-size: 13px; line-height: 1.8; color: var(--text); margin-bottom: 24px; font-style: italic; }
+.avis-author-name { font-size: 13px; color: var(--white); font-weight: 500; }
+.avis-author-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; margin-top: 2px; text-transform: uppercase; }
+
+/* ─── CTA ─── */
+.cta {
+  padding: 100px 60px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.cta::before {
+  content: 'HOXY';
+  position: absolute; right: -20px; bottom: -40px;
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 240px; color: rgba(255,255,255,0.018);
+  line-height: 1; pointer-events: none; letter-spacing: -0.02em;
+  user-select: none;
+}
+.cta h2 { font-size: clamp(36px, 4vw, 56px); max-width: 500px; }
+.cta p { font-size: 14px; color: var(--text); margin-top: 12px; }
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 64px 60px 40px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 56px; }
+.footer-brand-name {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: 48px; color: var(--white); letter-spacing: 3px; line-height: 1;
+  text-transform: uppercase;
+}
+.footer-brand-name span { color: var(--accent); }
+.footer-tagline {
+  font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); margin-top: 8px;
+}
+.footer-cols { display: flex; gap: 72px; }
+.f-col h4 {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--white); margin-bottom: 20px; font-weight: 500;
+}
+.f-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.f-col a { text-decoration: none; color: var(--muted); font-size: 13px; transition: color .2s; font-weight: 300; }
+.f-col a:hover { color: var(--accent); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 28px; border-top: 1px solid var(--border);
+  font-size: 10px; letter-spacing: 0.1em; color: var(--muted); font-weight: 300;
+}
+
+/* ─── MENTIONS LÉGALES PAGE ─── */
+#page-mentions {
+  display: none;
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg); overflow-y: auto;
+}
+#page-mentions.active { display: block; }
+
+.ml-nav {
+  position: sticky; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 60px;
+  background: rgba(8,8,16,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.ml-back {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--muted); font-family:'DM Mono',monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  text-decoration: none; background: none; border: none; cursor: pointer;
+  transition: color .2s;
+}
+.ml-back:hover { color: var(--white); }
+.ml-back .arrow { font-size: 16px; transition: transform .2s; display: inline-block; }
+.ml-back:hover .arrow { transform: translateX(-3px); }
+
+.ml-main {
+  max-width: 860px; margin: 0 auto;
+  padding: 80px 60px 120px;
+  position: relative;
+}
+.ml-page-header {
+  margin-bottom: 72px; padding-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+}
+.ml-page-label {
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px;
+}
+.ml-page-label::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+.ml-page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 8vw, 96px);
+  color: var(--white); line-height: 0.92;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.ml-page-meta {
+  margin-top: 20px; font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted); display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+}
+.ml-block { margin-bottom: 56px; }
+.ml-block:last-of-type { margin-bottom: 0; }
+.ml-num {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 10px; display: block;
+}
+.ml-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--white); margin-bottom: 18px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+.ml-body { font-size: 14px; line-height: 1.9; color: var(--text); }
+.ml-body p + p { margin-top: 14px; }
+.ml-body a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(79,110,247,0.3); transition: color .2s; }
+.ml-body a:hover { color: var(--white); }
+.ml-body strong { color: var(--text-light); font-weight: 500; }
+.ml-divider { width: 100%; height: 1px; background: var(--border); margin: 56px 0; }
+
+@media(max-width:768px){
+  .ml-nav { padding: 18px 24px; }
+  .ml-main { padding: 60px 24px 80px; }
+}
+
+
+@keyframes fadeUp { from{ opacity:0; transform: translateY(24px) } to{ opacity:1; transform: translateY(0) } }
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 960px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  .tab-bar { padding: 0 16px; top: 62px; }
+  section { padding: 80px 24px; }
+  .hero { padding: 160px 24px 120px; }
+  .hero-progress { left: 24px; right: 24px; bottom: 40px; }
+  .histoire-wrap { grid-template-columns: 1fr; }
+  .histoire-visual { height: 280px; }
+  .metiers-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .jobs-grid { grid-template-columns: 1fr 1fr; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .stat-block { border-right: none; border-bottom: 1px solid var(--border); }
+  .cta { flex-direction: column; gap: 32px; align-items: flex-start; }
+  .footer-top { flex-direction: column; gap: 40px; }
+  .footer-cols { flex-direction: column; gap: 36px; }
+  .upd-item { grid-template-columns: 1fr; gap: 10px; }
+  .progress-stages { display: none; }
+}
+
+/* ─── AUTH NAV ─── */
+.nav-auth-btns { display: flex; align-items: center; gap: 10px; }
+.btn-auth { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; padding: 8px 18px; border-radius: 3px; cursor: pointer; text-decoration: none; transition: all .2s; border: 1px solid transparent; background: none; color: var(--muted); }
+.btn-auth:hover { color: var(--white); }
+.btn-auth.primary { background: var(--accent-dim); border-color: rgba(79,110,247,0.3); color: var(--white); }
+.btn-auth.primary:hover { background: rgba(79,110,247,0.25); border-color: rgba(79,110,247,0.5); }
+
+/* ─── MODAL ─── */
+.modal-overlay { display: none; position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; padding: 48px 40px; width: 100%; max-width: 420px; position: relative; }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--white); letter-spacing: 2px; margin-bottom: 8px; }
+.modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 32px; letter-spacing: 0.05em; }
+.modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; transition: color .2s; }
+.modal-close:hover { color: var(--white); }
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.form-input { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text-light); padding: 12px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif; border-radius: 3px; outline: none; transition: border-color .2s; }
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--muted); }
+.form-error { font-size: 11px; color: #fca5a5; margin-top: 6px; display: none; }
+.form-error.show { display: block; }
+.form-submit { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 3px; cursor: pointer; transition: opacity .2s, transform .2s; margin-top: 8px; }
+.form-submit:hover { opacity: .9; transform: translateY(-1px); }
+.form-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.modal-switch { font-size: 12px; color: var(--muted); text-align: center; margin-top: 20px; }
+.modal-switch a { color: var(--accent); cursor: pointer; }
+.modal-switch a:hover { text-decoration: underline; }
+
+/* ─── TOAST ─── */
+.toast { position: fixed; bottom: 32px; right: 32px; z-index: 9999; background: var(--card); border: 1px solid var(--border-strong); padding: 14px 22px; border-radius: 4px; font-size: 13px; color: var(--text-light); transform: translateY(80px); opacity: 0; transition: all .3s; pointer-events: none; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: rgba(110,231,183,0.4); color: #6ee7b7; }
+.toast.error   { border-color: rgba(252,165,165,0.4); color: #fca5a5; }
+
+@media(max-width:960px){ .modal { padding: 32px 24px; margin: 16px; } }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Hoxy<span>.</span>RP</a>
+  <ul class="nav-links">
+    <li><a href="#hero">Présentation</a></li>
+    <li><a href="#histoire">Histoire</a></li>
+    <li><a href="#metiers">Métiers</a></li>
+    <li><a href="#updates">Updates</a></li>
+  </ul>
+  <div class="nav-auth-btns" id="navAuth">
+    <a class="btn-auth" onclick="openModal('login')">Connexion</a>
+    <a class="btn-auth primary" onclick="openModal('register')">S'inscrire</a>
+    <a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="nav-discord"><span class="discord-dot"></span>Discord</a>
+  </div>
+</nav>
+
+<!-- TAB BAR -->
+<div class="tab-bar" id="tabBar">
+  <a href="#hero" class="tab-link active" data-section="hero">
+    <span class="tab-dot"></span>Présentation
+  </a>
+  <a href="#histoire" class="tab-link" data-section="histoire">
+    <span class="tab-dot"></span>Histoire
+  </a>
+  <a href="#metiers" class="tab-link" data-section="metiers">
+    <span class="tab-dot"></span>Métiers
+  </a>
+  <a href="#updates" class="tab-link" data-section="updates">
+    <span class="tab-dot"></span>Updates
+  </a>
+  <a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="tab-link">
+    <span class="tab-dot"></span>Discord
+  </a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-label">RôlePlay Français</div>
+    <h1>
+      Vis ta<br>
+      <span class="accent-word">Vie</span><br>
+      <span class="line-accent">Hoxy RP</span>
+    </h1>
+    <p class="hero-desc">
+      Un rôleplay <strong>optimisé et réaliste</strong> sur Roblox. Économie stable, modération réactive — une histoire RôlePlay portée par les joueurs.
+    </p>
+    <div class="hero-ctas">
+      <a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="btn-main">Rejoindre le Discord</a>
+      <a href="#metiers" class="btn-ghost">Voir les métiers</a>
+    </div>
+  </div>
+
+  <!-- BARRE DE PROGRESSION -->
+  <div class="hero-progress">
+    <div class="progress-header">
+      <span class="progress-label">Avancement du développement</span>
+      <span class="progress-pct" id="progPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progFill"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Optimisée</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Réaliste</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Économie stable</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Modération réactive</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Whitelist</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Histoire RôlePlay</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Communauté française</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Mises à jour régulières</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Optimisée</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Réaliste</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Économie stable</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Modération réactive</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Whitelist</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Histoire RôlePlay</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Communauté française</span><span class="ticker-sep">/</span>
+    <span class="ticker-item">Mises à jour régulières</span><span class="ticker-sep">/</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats reveal">
+  <div class="stats-inner">
+    <div class="stat-block">
+      <div class="stat-val"><span class="ac">FR</span></div>
+      <div class="stat-lbl">Communauté Française</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-val">???</div>
+      <div class="stat-lbl">Lancement prévu</div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTOIRE -->
+<section id="histoire">
+  <div class="histoire-wrap">
+    <div class="histoire-visual reveal">
+      <div class="h-frame">
+        <div class="h-frame-inner"></div>
+        <svg class="h-city" viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="130" width="45" height="70" fill="white"/>
+          <rect x="8" y="100" width="28" height="30" fill="white"/>
+          <rect x="55" y="110" width="55" height="90" fill="white"/>
+          <rect x="68" y="72" width="8" height="38" fill="white"/>
+          <rect x="120" y="88" width="68" height="112" fill="white"/>
+          <rect x="148" y="46" width="7" height="42" fill="white"/>
+          <rect x="200" y="118" width="44" height="82" fill="white"/>
+          <rect x="255" y="95" width="52" height="105" fill="white"/>
+          <rect x="318" y="62" width="78" height="138" fill="white"/>
+          <rect x="352" y="20" width="7" height="42" fill="white"/>
+          <rect x="408" y="108" width="38" height="92" fill="white"/>
+          <rect x="458" y="86" width="58" height="114" fill="white"/>
+          <rect x="528" y="76" width="48" height="124" fill="white"/>
+          <rect x="547" y="44" width="7" height="32" fill="white"/>
+          <rect x="588" y="118" width="42" height="82" fill="white"/>
+          <rect x="642" y="96" width="52" height="104" fill="white"/>
+          <rect x="706" y="126" width="38" height="74" fill="white"/>
+          <rect x="756" y="106" width="44" height="94" fill="white"/>
+        </svg>
+        <div class="h-scanlines"></div>
+        <div class="h-meta">
+          <span>Hoxy // 2026</span>
+          <span class="live">En ligne</span>
+        </div>
+        <div class="h-center-text">HOXY RP</div>
+      </div>
+      <div class="h-corner"></div>
+      <div class="h-tag">Histoire RôlePlay</div>
+    </div>
+
+    <div class="histoire-content reveal" style="transition-delay:.2s">
+      <div class="s-label">Lore</div>
+      <h2>Une histoire<br>portée par<br>les joueurs</h2>
+      <p style="margin-top:28px">Dans Hoxy RP, ce ne sont pas les développeurs qui écrivent l'histoire — c'est vous. Chaque alliance, conflit et décision contribue à un récit vivant qui évolue au fil du temps.</p>
+      <p>La ville de Hoxy est un terrain neutre où chaque faction, institution et individu a un rôle à jouer. Rejoignez la Police Nationale, intégrez les Los-Malos, ou bâtissez votre propre empire.</p>
+      <ul class="h-list">
+        <li>Événements scénarisés réguliers <span>Récurrent</span></li>
+        <li>Institutions gérées par les joueurs <span>Immersif</span></li>
+        <li>Conflits et alliances entre factions <span>Dynamique</span></li>
+        <li>Histoire RôlePlay évolutive <span>Réaliste</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MÉTIERS -->
+<section class="metiers" id="metiers">
+  <div class="metiers-header reveal">
+    <div>
+      <div class="s-label">Métiers</div>
+      <h2>Choisis<br>ton rôle</h2>
+    </div>
+    <p>Des métiers inspirés du système français. Du légal à l'illégal, chacun avec ses propres mécaniques et responsabilités.</p>
+  </div>
+  <div class="filter-tabs reveal">
+    <div class="f-tab active" onclick="filter('all',this)">Tous</div>
+    <div class="f-tab" onclick="filter('legal',this)">Légal</div>
+    <div class="f-tab" onclick="filter('illegal',this)">Illégal</div>
+    <div class="f-tab" onclick="filter('soon',this)">À venir</div>
+  </div>
+  <div class="jobs-grid reveal" id="jobsGrid">
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">01</span>
+      <div class="job-name">Police Nationale</div>
+      <p class="job-desc">Maintien de l'ordre, interpellations et enquêtes criminelles au cœur de la ville.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">02</span>
+      <div class="job-name">Gendarmerie</div>
+      <p class="job-desc">Protection des zones péri-urbaines, contrôles routiers et missions spécialisées.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">03</span>
+      <div class="job-name">Pompiers</div>
+      <p class="job-desc">Intervention sur incendies, accidents et catastrophes. Un service d'urgence vital.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">04</span>
+      <div class="job-name">SAMU</div>
+      <p class="job-desc">Service d'aide médicale urgente. Réanimation, soins et évacuations sur le terrain.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">05</span>
+      <div class="job-name">RTH</div>
+      <p class="job-desc">Réseau de transport urbain. Assure la mobilité des citoyens à travers la ville.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">06</span>
+      <div class="job-name">DIR</div>
+      <p class="job-desc">Direction des routes. Entretien, signalisation et gestion du réseau routier.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">07</span>
+      <div class="job-name">Livreur</div>
+      <p class="job-desc">Livraisons de colis et marchandises à travers la ville. Simple mais essentiel à l'économie.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="legal">
+      <span class="job-num">08</span>
+      <div class="job-name">Civil</div>
+      <p class="job-desc">Aucune affiliation. Construis ta vie librement, crée ton entreprise ou vis au quotidien.</p>
+      <div class="job-type type-legal">Légal</div>
+    </div>
+    <div class="job-card" data-cat="illegal">
+      <span class="job-num">09</span>
+      <div class="job-name">Los-Malos</div>
+      <p class="job-desc">Gang organisé opérant dans l'ombre. Trafics, territoire et influence — un monde à part.</p>
+      <div class="job-type type-illegal">Illégal</div>
+    </div>
+    <div class="job-card" data-cat="illegal">
+      <span class="job-num">10</span>
+      <div class="job-name">El-Bravo</div>
+      <p class="job-desc">Faction rivale aux ambitions expansionnistes. Dominer la ville est leur seul objectif.</p>
+      <div class="job-type type-illegal">Illégal</div>
+    </div>
+    <div class="job-card" data-cat="soon">
+      <span class="job-num">11</span>
+      <div class="job-name">Justice</div>
+      <p class="job-desc">Avocats, procureurs et juges. Un système judiciaire entièrement tenu par les joueurs.</p>
+      <div class="job-type type-soon">À venir</div>
+    </div>
+    <div class="job-card" data-cat="soon">
+      <span class="job-num">12</span>
+      <div class="job-name">Mairie</div>
+      <p class="job-desc">Gestion de la ville, vote des lois et administration publique. Le pouvoir politique est entre vos mains.</p>
+      <div class="job-type type-soon">À venir</div>
+    </div>
+  </div>
+</section>
+
+<!-- UPDATES -->
+<section id="updates">
+  <div class="reveal">
+    <div class="s-label">Développement</div>
+    <h2>Avancement<br>du projet</h2>
+  </div>
+  <div class="updates-list reveal" style="transition-delay:.15s">
+    <div class="upd-item">
+      <div class="upd-date">Janv. 2026</div>
+      <div>
+        <div class="upd-title">Site officiel</div>
+        <p class="upd-sub">Mise en ligne du site internet Hoxy RP. Présentation des métiers, de l'histoire et de la vision.</p>
+      </div>
+      <div class="upd-badge badge-done">Terminé</div>
+    </div>
+    <div class="upd-item">
+      <div class="upd-date">Fév. 2026</div>
+      <div>
+        <div class="upd-title">Développement Roblox</div>
+        <p class="upd-sub">Construction de la carte, mise en place des systèmes de base — économie, métiers, factions.</p>
+      </div>
+      <div class="upd-badge badge-wip">En cours</div>
+    </div>
+    <div class="upd-item">
+      <div class="upd-date">À venir</div>
+      <div>
+        <div class="upd-title">Lancement officiel</div>
+        <p class="upd-sub">Ouverture publique sur Roblox. Date annoncée sur le Discord officiel.</p>
+      </div>
+      <div class="upd-badge badge-plan">Planifié</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta">
+  <div>
+    <h2>Rejoins la<br>communauté</h2>
+    <p>Whitelist ouverte — Suis l'avancement sur Discord</p>
+  </div>
+  <a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="btn-main">Rejoindre le Discord</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">Hoxy<span>.</span>RP</div>
+      <p class="footer-tagline">RôlePlay Français sur Roblox</p>
+    </div>
+    <div class="footer-cols">
+      <div class="f-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#hero">Présentation</a></li>
+          <li><a href="#metiers">Métiers</a></li>
+          <li><a href="#histoire">Histoire</a></li>
+          <li><a href="#updates">Updates</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Communauté</h4>
+        <ul>
+          <li><a href="https://discord.gg/JwaTxwFNyH" target="_blank">Discord</a></li>
+          <li><a href="#">Whitelist</a></li>
+          <li><a href="#">Roblox</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="https://discord.gg/JwaTxwFNyH" target="_blank">Signaler un problème</a></li>
+          <li><a href="https://discord.gg/JwaTxwFNyH" target="_blank">Contacter le staff</a></li>
+          <li><a href="#" onclick="openML();return false;">Mentions légales</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Hoxy RP — Tous droits réservés</span>
+    <a href="#" onclick="openML();return false;" style="color:var(--muted);text-decoration:none;font-size:10px;letter-spacing:0.1em;transition:color .2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">Mentions légales</a>
+    <span>Roblox · RôlePlay Français</span>
+  </div>
+</footer>
+
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL LOGIN / REGISTER -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="formLogin">
+      <div class="modal-title">Connexion</div>
+      <div class="modal-sub">Accède à ton espace Hoxy RP</div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="loginEmail" type="email" placeholder="ton@email.com"></div>
+      <div class="form-group"><label class="form-label">Mot de passe</label><input class="form-input" id="loginPass" type="password" placeholder="••••••••"></div>
+      <div class="form-error" id="loginError"></div>
+      <button class="form-submit" id="loginBtn" onclick="doLogin()">Se connecter</button>
+      <div class="modal-switch">Pas encore de compte ? <a onclick="switchForm('register')">S'inscrire</a></div>
+    </div>
+    <div id="formRegister" style="display:none">
+      <div class="modal-title">Inscription</div>
+      <div class="modal-sub">Rejoins la communauté Hoxy RP</div>
+      <div class="form-group"><label class="form-label">Pseudo</label><input class="form-input" id="regUser" type="text" placeholder="TonPseudo"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="regEmail" type="email" placeholder="ton@email.com"></div>
+      <div class="form-group"><label class="form-label">Mot de passe</label><input class="form-input" id="regPass" type="password" placeholder="8 chars min, 1 maj, 1 chiffre"></div>
+      <div class="form-error" id="regError"></div>
+      <button class="form-submit" id="regBtn" onclick="doRegister()">Créer mon compte</button>
+      <div class="modal-switch">Déjà un compte ? <a onclick="switchForm('login')">Se connecter</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api/v1';
+
+// ── Cursor ─────────────────────────────────────────────────────────────────
+const cur = document.getElementById('cur'), ring = document.getElementById('curRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function loop() {
+  cur.style.left = mx+'px'; cur.style.top = my+'px';
+  rx += (mx-rx)*.11; ry += (my-ry)*.11;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a, button, .job-card, .q-card, .upd-item').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.width='12px'; cur.style.height='12px'; ring.style.width='40px'; ring.style.height='40px'; });
+  el.addEventListener('mouseleave', () => { cur.style.width='6px'; cur.style.height='6px'; ring.style.width='24px'; ring.style.height='24px'; });
+});
+
+// ── Tab bar ────────────────────────────────────────────────────────────────
+const tabBar = document.getElementById('tabBar');
+const tabLinks = document.querySelectorAll('.tab-link[data-section]');
+let lastScroll = 0, current = 'hero';
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  tabBar.style.transform = (sy > lastScroll && sy > 200) ? 'translateY(-100%)' : 'translateY(0)';
+  lastScroll = sy;
+  document.getElementById('nav').classList.toggle('scrolled', sy > 50);
+  ['hero','histoire','metiers','updates'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 160) current = id;
+  });
+  tabLinks.forEach(t => t.classList.toggle('active', t.dataset.section === current));
+});
+document.querySelectorAll('.tab-link[data-section]').forEach(link => {
+  link.addEventListener('click', e => { e.preventDefault(); document.getElementById(link.dataset.section)?.scrollIntoView({ behavior: 'smooth' }); });
+});
+
+// ── Reveal ─────────────────────────────────────────────────────────────────
+const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── Progress bar ───────────────────────────────────────────────────────────
+setTimeout(() => {
+  const fill = document.getElementById('progFill'), pct = document.getElementById('progPct');
+  const target = 15;
+  fill.style.width = target + '%';
+  let n = 0;
+  const t = setInterval(() => { n++; pct.textContent = n + '%'; if (n >= target) clearInterval(t); }, 2000 / target);
+}, 600);
+
+// ── Filter métiers ─────────────────────────────────────────────────────────
+function filter(cat, btn) {
+  document.querySelectorAll('.f-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.job-card').forEach(c => { c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none'; });
+}
+
+// ── Mentions légales ───────────────────────────────────────────────────────
+function openML()  { const m = document.getElementById('page-mentions'); m.classList.add('active'); m.scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function closeML() { document.getElementById('page-mentions').classList.remove('active'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeML(); closeModal(); } });
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Auth state ─────────────────────────────────────────────────────────────
+let authState = {
+  accessToken:  localStorage.getItem('hoxy_at'),
+  refreshToken: localStorage.getItem('hoxy_rt'),
+  user:         JSON.parse(localStorage.getItem('hoxy_user') || 'null'),
+};
+function saveAuth(data) {
+  authState = { accessToken: data.accessToken, refreshToken: data.refreshToken, user: data.user };
+  localStorage.setItem('hoxy_at', data.accessToken);
+  localStorage.setItem('hoxy_rt', data.refreshToken);
+  localStorage.setItem('hoxy_user', JSON.stringify(data.user));
+}
+function clearAuth() {
+  authState = { accessToken: null, refreshToken: null, user: null };
+  localStorage.removeItem('hoxy_at'); localStorage.removeItem('hoxy_rt'); localStorage.removeItem('hoxy_user');
+}
+
+// ── Rendu nav selon l'état de connexion ────────────────────────────────────
+function renderNav() {
+  const el = document.getElementById('navAuth');
+  if (authState.user) {
+    el.innerHTML =
+      '<span style="font-size:12px;color:var(--text-light);letter-spacing:0.08em;">' + authState.user.username + '</span>'
+      + (authState.user.role === 'admin' ? '<a class="btn-auth" style="font-size:10px;cursor:pointer;" onclick="openAdminPanel()">Admin</a>' : '')
+      + '<a class="btn-auth" style="cursor:pointer;" onclick="doLogout()">Déconnexion</a>'
+      + '<a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="nav-discord" style="margin-left:8px"><span class="discord-dot"></span>Discord</a>';
+  } else {
+    el.innerHTML =
+      '<a class="btn-auth" style="cursor:pointer;" onclick="openModal(\'login\')">Connexion</a>'
+      + '<a class="btn-auth primary" style="cursor:pointer;" onclick="openModal(\'register\')">S\'inscrire</a>'
+      + '<a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="nav-discord" style="margin-left:8px"><span class="discord-dot"></span>Discord</a>';
+  }
+}
+renderNav();
+
+// ── Fetch avec refresh automatique du JWT ─────────────────────────────────
+async function apiFetch(url, opts = {}) {
+  opts.headers = { 'Content-Type': 'application/json', ...opts.headers };
+  if (authState.accessToken) opts.headers['Authorization'] = 'Bearer ' + authState.accessToken;
+  let res = await fetch(url, opts);
+  if (res.status === 401 && authState.refreshToken) {
+    const d = await res.json().catch(() => ({}));
+    if (d.code === 'TOKEN_EXPIRED') {
+      const r = await fetch(API + '/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: authState.refreshToken }) });
+      if (r.ok) {
+        const nd = await r.json();
+        saveAuth({ ...nd, user: authState.user });
+        opts.headers['Authorization'] = 'Bearer ' + nd.accessToken;
+        res = await fetch(url, opts);
+      } else { clearAuth(); renderNav(); }
+    }
+  }
+  return res;
+}
+
+// ── Modales auth ───────────────────────────────────────────────────────────
+function openModal(form)  { document.getElementById('modalOverlay').classList.add('open'); switchForm(form); document.body.style.overflow = 'hidden'; }
+function closeModal()     { document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function switchForm(form) {
+  document.getElementById('formLogin').style.display    = form === 'login'    ? '' : 'none';
+  document.getElementById('formRegister').style.display = form === 'register' ? '' : 'none';
+}
+
+// ── Login ──────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass  = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  const btn   = document.getElementById('loginBtn');
+  errEl.classList.remove('show'); btn.disabled = true; btn.textContent = 'Connexion...';
+  try {
+    const res  = await fetch(API + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pass }) });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error || 'Erreur.'; errEl.classList.add('show'); }
+    else { saveAuth(data); closeModal(); renderNav(); showToast('Bienvenue, ' + data.user.username + ' !', 'success'); }
+  } catch { errEl.textContent = 'Erreur réseau. Serveur démarré ?'; errEl.classList.add('show'); }
+  btn.disabled = false; btn.textContent = 'Se connecter';
+}
+
+// ── Register ───────────────────────────────────────────────────────────────
+async function doRegister() {
+  const username = document.getElementById('regUser').value;
+  const email    = document.getElementById('regEmail').value;
+  const password = document.getElementById('regPass').value;
+  const errEl    = document.getElementById('regError');
+  const btn      = document.getElementById('regBtn');
+  errEl.classList.remove('show'); btn.disabled = true; btn.textContent = 'Création...';
+  try {
+    const res  = await fetch(API + '/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, email, password }) });
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = data.fields ? data.fields.map(f => f.msg).join(' — ') : (data.error || 'Erreur.');
+      errEl.textContent = msg; errEl.classList.add('show');
+    } else { switchForm('login'); showToast('Compte créé ! Connecte-toi.', 'success'); }
+  } catch { errEl.textContent = 'Erreur réseau. Serveur démarré ?'; errEl.classList.add('show'); }
+  btn.disabled = false; btn.textContent = 'Créer mon compte';
+}
+
+// ── Logout ─────────────────────────────────────────────────────────────────
+async function doLogout() {
+  await apiFetch(API + '/auth/logout', { method: 'POST' }).catch(() => {});
+  clearAuth(); renderNav(); showToast('Déconnecté.', '');
+}
+
+// ── Chargement des updates depuis le back-end ──────────────────────────────
+async function loadUpdates() {
+  try {
+    const res = await fetch(API + '/updates?limit=10');
+    if (!res.ok) return;
+    const { updates } = await res.json();
+    if (!updates || updates.length === 0) return;
+    const tagLabel = { patch: 'Patch', hotfix: 'Hotfix', event: 'Event', news: 'News', alpha: 'Alpha' };
+    const tagClass = { patch: 'badge-done', hotfix: 'badge-wip', event: 'badge-plan', news: 'badge-done', alpha: 'badge-wip' };
+    const list = document.getElementById('updatesList');
+    list.innerHTML = updates.map(u => {
+      const date  = new Date(u.created_at).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+      const badge = tagClass[u.tag] || 'badge-plan';
+      const label = tagLabel[u.tag] || (u.tag || 'News');
+      return '<div class="upd-item">'
+        + '<div class="upd-date">' + date + '</div>'
+        + '<div><div class="upd-title">' + u.title + '</div><p class="upd-sub">' + (u.content || '').slice(0, 120) + (u.content && u.content.length > 120 ? '…' : '') + '</p></div>'
+        + '<div class="upd-badge ' + badge + '">' + label + '</div>'
+        + '</div>';
+    }).join('');
+  } catch (e) {
+    // Silencieux — on garde les updates statiques si le serveur n'est pas dispo
+  }
+}
+loadUpdates();
+
+// ── Enter pour valider les formulaires ────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('formLogin').style.display !== 'none') doLogin();
+  else if (document.getElementById('formRegister').style.display !== 'none') doRegister();
+});
+</script>
+<!-- MENTIONS LÉGALES OVERLAY -->
+<div id="page-mentions">
+  <nav class="ml-nav">
+    <a href="hoxy-rp.html" class="nav-logo" onclick="closeML();return false;">Hoxy<span>.</span>RP</a>
+    <button class="ml-back" onclick="closeML()">
+      <span class="arrow">←</span> Retour
+    </button>
+    <a href="https://discord.gg/JwaTxwFNyH" target="_blank" class="nav-discord">
+      <span class="discord-dot"></span>Discord
+    </a>
+  </nav>
+
+  <div class="ml-main">
+    <div class="ml-page-header">
+      <div class="ml-page-label">Hoxy RP</div>
+      <div class="ml-page-title">Mentions<br>Légales</div>
+      <div class="ml-page-meta">
+        <span>Hoxy RP</span>
+        <span>· Février 2026</span>
+        <span>· RôlePlay Français sur Roblox</span>
+      </div>
+    </div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 01</span>
+      <div class="ml-title">Présentation du site</div>
+      <div class="ml-body">
+        <p>Le site <strong>Hoxy RP</strong> est la page officielle du projet éponyme, un serveur de RôlePlay français développé sur la plateforme <strong>Roblox</strong>. Il a pour but de présenter le projet, ses métiers, son histoire et ses informations communautaires.</p>
+        <p>Hoxy RP est un projet communautaire indépendant, non affilié à Roblox Corporation. Tous les contenus présentés sur ce site sont la propriété de l'équipe Hoxy RP sauf mention contraire.</p>
+      </div>
+    </div>
+
+    <div class="ml-divider"></div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 02</span>
+      <div class="ml-title">Éditeur du site</div>
+      <div class="ml-body">
+        <p>Le site est édité et géré par l'équipe de développement de <strong>Hoxy RP</strong>.</p>
+        <p>Pour toute question ou contact : rejoignez le serveur Discord officiel à l'adresse <a href="https://discord.gg/JwaTxwFNyH" target="_blank">discord.gg/JwaTxwFNyH</a>.</p>
+      </div>
+    </div>
+
+    <div class="ml-divider"></div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 03</span>
+      <div class="ml-title">Propriété intellectuelle</div>
+      <div class="ml-body">
+        <p>L'ensemble des contenus présents sur ce site — logos, textes, visuels, noms, identité graphique — sont la propriété exclusive de l'équipe <strong>Hoxy RP</strong>.</p>
+        <p>Toute reproduction, modification, diffusion ou exploitation de ces éléments sans autorisation écrite préalable est strictement interdite.</p>
+        <p>Le nom et logo <strong>Roblox</strong> restent la propriété de Roblox Corporation. Hoxy RP n'est pas un produit officiel de Roblox Corporation.</p>
+      </div>
+    </div>
+
+    <div class="ml-divider"></div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 04</span>
+      <div class="ml-title">Limitation de responsabilité</div>
+      <div class="ml-body">
+        <p>L'équipe Hoxy RP s'efforce de fournir des informations exactes et à jour sur ce site. Cependant, elle ne peut garantir l'exactitude, la complétude ou l'actualité de ces informations.</p>
+        <p>Hoxy RP ne saurait être tenu responsable des dommages directs ou indirects résultant de l'utilisation du site ou des informations qu'il contient.</p>
+        <p>Le site peut contenir des liens vers des plateformes tierces (Discord, Roblox). Hoxy RP n'est pas responsable du contenu de ces sites externes.</p>
+      </div>
+    </div>
+
+    <div class="ml-divider"></div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 05</span>
+      <div class="ml-title">Données personnelles</div>
+      <div class="ml-body">
+        <p>Ce site ne collecte aucune donnée personnelle directement. Aucun formulaire de contact, compte utilisateur ou système de tracking n'est intégré au site.</p>
+        <p>En rejoignant le serveur <strong>Discord</strong> officiel, vous acceptez les conditions d'utilisation de Discord. En jouant sur <strong>Roblox</strong>, vous acceptez les conditions de Roblox Corporation.</p>
+      </div>
+    </div>
+
+    <div class="ml-divider"></div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 06</span>
+      <div class="ml-title">Règles de la communauté</div>
+      <div class="ml-body">
+        <p>En rejoignant Hoxy RP, vous vous engagez à respecter le règlement du serveur disponible sur notre Discord. Tout comportement irrespectueux, triche ou contournement des règles peut entraîner une exclusion du projet.</p>
+        <p>L'équipe Hoxy RP se réserve le droit de modifier les règles à tout moment. Les joueurs seront informés des mises à jour via le <a href="https://discord.gg/JwaTxwFNyH" target="_blank">serveur Discord</a>.</p>
+      </div>
+    </div>
+
+    <div class="ml-divider"></div>
+
+    <div class="ml-block">
+      <span class="ml-num">// 07</span>
+      <div class="ml-title">Contact & signalement</div>
+      <div class="ml-body">
+        <p>Pour toute question concernant ces mentions légales, signaler un problème ou contacter le staff, rendez-vous directement sur notre serveur Discord :</p>
+        <p><a href="https://discord.gg/JwaTxwFNyH" target="_blank">discord.gg/JwaTxwFNyH</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
